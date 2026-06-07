@@ -1,11 +1,13 @@
+using BaseTemplate.Api.Authorization;
 using BaseTemplate.Api.Extensions;
-using Scalar.AspNetCore;
 using BaseTemplate.Api.Middlewares;
 using BaseTemplate.Application;
 using BaseTemplate.Infrastructure;
 using BaseTemplate.Infrastructure.Persistence;
 using BaseTemplate.Infrastructure.Persistence.Seed;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
+using Scalar.AspNetCore;
 using Serilog;
 
 Log.Logger = new LoggerConfiguration()
@@ -28,9 +30,13 @@ try
             outputTemplate: "{Timestamp:o} [{Level:u3}] {SourceContext} {Message:lj} {Properties}{NewLine}{Exception}"));
 
     builder.Services.AddApplication();
+    builder.Services.AddApplicationSettings(builder.Configuration);
     builder.Services.AddInfrastructure(builder.Configuration);
     builder.Services.AddCurrentUser();
     builder.Services.AddControllers();
+    builder.Services.AddSingleton<IAuthorizationPolicyProvider, PermissionAuthorizationPolicyProvider>();
+    builder.Services.AddScoped<IAuthorizationHandler, PermissionAuthorizationHandler>();
+    builder.Services.AddAuthorization();
     builder.Services.AddOpenApiWithJwt();
     builder.Services.AddHealthChecksWithDependencies(builder.Configuration);
     builder.Services.AddObservability(builder.Configuration);
