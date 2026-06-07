@@ -23,4 +23,10 @@ public sealed class Permission : BaseEntity
             Description = description?.Trim(),
             IsSystem = isSystem
         };
+
+    public void UpdateDescription(string? description)
+    {
+        Description = description?.Trim();
+        UpdatedAt = DateTime.UtcNow;
+    }
 }

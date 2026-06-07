@@ -35,7 +35,7 @@ public abstract class ApiController : ControllerBase
         var c when c.EndsWith("_NOT_FOUND") => 404,
         var c when c.StartsWith("AUTH_") => 401,
         "FORBIDDEN" => 403,
-        var c when c.EndsWith("_ALREADY_EXISTS") || c.EndsWith("_HAS_") => 409,
+        var c when c.EndsWith("_EXISTS") || c.EndsWith("_HAS_USERS") || c.EndsWith("_HAS_ROLES") => 409,
         "VALIDATION_ERROR" => 400,
         _ => 422
     };
