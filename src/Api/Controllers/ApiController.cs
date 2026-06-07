@@ -36,7 +36,8 @@ public abstract class ApiController : ControllerBase
         var c when c.StartsWith("AUTH_") => 401,
         "FORBIDDEN" => 403,
         var c when c.EndsWith("_EXISTS") || c.EndsWith("_HAS_USERS") || c.EndsWith("_HAS_ROLES") => 409,
-        "VALIDATION_ERROR" => 400,
+        "VALIDATION_ERROR" or "INVALID_SORT_FIELD" => 400,
+        "FILE_TOO_LARGE" => 413,
         _ => 422
     };
 

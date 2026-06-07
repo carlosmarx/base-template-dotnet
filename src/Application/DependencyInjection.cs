@@ -5,6 +5,9 @@ using BaseTemplate.Application.Auth.Commands.Refresh;
 using BaseTemplate.Application.Auth.Commands.Revoke;
 using BaseTemplate.Application.Auth.Queries.GetCurrentUser;
 using BaseTemplate.Application.Common.Settings;
+using BaseTemplate.Application.Files.Commands.DeleteFile;
+using BaseTemplate.Application.Files.Commands.UploadFile;
+using BaseTemplate.Application.Files.Queries.GetFile;
 using BaseTemplate.Application.Permissions.Commands.CreatePermission;
 using BaseTemplate.Application.Permissions.Commands.UpdatePermission;
 using BaseTemplate.Application.Permissions.Queries.GetPermissionById;
@@ -16,6 +19,18 @@ using BaseTemplate.Application.Roles.Commands.SetRoleUsers;
 using BaseTemplate.Application.Roles.Commands.UpdateRole;
 using BaseTemplate.Application.Roles.Queries.GetRoleById;
 using BaseTemplate.Application.Roles.Queries.GetRoles;
+using BaseTemplate.Application.Settings.Commands.CreateSetting;
+using BaseTemplate.Application.Settings.Commands.DeleteSetting;
+using BaseTemplate.Application.Settings.Commands.UpdateSetting;
+using BaseTemplate.Application.Settings.Queries.GetSettingByKey;
+using BaseTemplate.Application.Settings.Queries.GetSettings;
+using BaseTemplate.Application.Users.Commands.CreateUser;
+using BaseTemplate.Application.Users.Commands.DeleteUser;
+using BaseTemplate.Application.Users.Commands.ResetPassword;
+using BaseTemplate.Application.Users.Commands.SetUserStatus;
+using BaseTemplate.Application.Users.Commands.UpdateUser;
+using BaseTemplate.Application.Users.Queries.GetUserById;
+using BaseTemplate.Application.Users.Queries.GetUsers;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -48,6 +63,27 @@ public static class DependencyInjection
         services.AddScoped<GetPermissionByIdQueryHandler>();
         services.AddScoped<CreatePermissionCommandHandler>();
         services.AddScoped<UpdatePermissionCommandHandler>();
+
+        // Users
+        services.AddScoped<GetUsersQueryHandler>();
+        services.AddScoped<GetUserByIdQueryHandler>();
+        services.AddScoped<CreateUserCommandHandler>();
+        services.AddScoped<UpdateUserCommandHandler>();
+        services.AddScoped<DeleteUserCommandHandler>();
+        services.AddScoped<SetUserStatusCommandHandler>();
+        services.AddScoped<ResetPasswordCommandHandler>();
+
+        // Settings
+        services.AddScoped<GetSettingsQueryHandler>();
+        services.AddScoped<GetSettingByKeyQueryHandler>();
+        services.AddScoped<CreateSettingCommandHandler>();
+        services.AddScoped<UpdateSettingCommandHandler>();
+        services.AddScoped<DeleteSettingCommandHandler>();
+
+        // Files
+        services.AddScoped<UploadFileCommandHandler>();
+        services.AddScoped<GetFileQueryHandler>();
+        services.AddScoped<DeleteFileCommandHandler>();
 
         return services;
     }
