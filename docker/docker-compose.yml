@@ -6,14 +6,19 @@ services:
       context: ..
       dockerfile: docker/Dockerfile
     ports:
-      - "8080:8080"
+      - "${API_PORT:-8080}:8080"
     environment:
-      - ASPNETCORE_ENVIRONMENT=Development
-      - ConnectionStrings__Default=Host=postgres;Port=5432;Database=basetemplate;Username=basetemplate;Password=basetemplate
+      - ASPNETCORE_ENVIRONMENT=${ASPNETCORE_ENVIRONMENT:-Development}
+      - ConnectionStrings__Default=Host=postgres;Port=5432;Database=${POSTGRES_DB};Username=${POSTGRES_USER};Password=${POSTGRES_PASSWORD}
       - ConnectionStrings__Redis=redis:6379
-      - Jwt__Secret=docker-dev-secret-key-32chars-minimum!!
-      - Jwt__Issuer=base-template-dev
-      - Jwt__Audience=base-template-clients
+      - Jwt__Secret=${JWT_SECRET}
+      - Jwt__Issuer=${JWT_ISSUER:-base-template}
+      - Jwt__Audience=${JWT_AUDIENCE:-base-template-clients}
+      - Jwt__AccessTokenExpirationMinutes=${JWT_ACCESS_EXPIRY_MINUTES:-15}
+      - Jwt__RefreshTokenExpirationDays=${JWT_REFRESH_EXPIRY_DAYS:-7}
+      - Security__BruteForceMaxAttempts=${BRUTE_FORCE_MAX_ATTEMPTS:-5}
+      - Security__BruteForceLockoutMinutes=${BRUTE_FORCE_LOCKOUT_MINUTES:-15}
+      - Storage__LocalPath=${STORAGE_LOCAL_PATH:-/tmp/uploads}
     depends_on:
       postgres:
         condition: service_healthy
@@ -24,15 +29,15 @@ services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_DB: basetemplate
-      POSTGRES_USER: basetemplate
-      POSTGRES_PASSWORD: basetemplate
+      POSTGRES_DB: ${POSTGRES_DB}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
     ports:
-      - "5432:5432"
+      - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U basetemplate -d basetemplate"]
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER} -d ${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
       retries: 5
@@ -41,7 +46,7 @@ services:
   redis:
     image: redis:7
     ports:
-      - "6379:6379"
+      - "${REDIS_PORT:-6379}:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s
