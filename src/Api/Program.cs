@@ -18,16 +18,30 @@ try
 {
     var builder = WebApplication.CreateBuilder(args);
 
-    builder.Host.UseSerilog((ctx, lc) => lc
-        .ReadFrom.Configuration(ctx.Configuration)
-        .Enrich.FromLogContext()
-        .Enrich.WithMachineName()
-        .Enrich.WithEnvironmentName()
-        .WriteTo.Console(outputTemplate:
-            "[{Timestamp:HH:mm:ss} {Level:u3}] {SourceContext} {Message:lj} {Properties}{NewLine}{Exception}")
-        .WriteTo.File("logs/app-.log",
-            rollingInterval: RollingInterval.Day,
-            outputTemplate: "{Timestamp:o} [{Level:u3}] {SourceContext} {Message:lj} {Properties}{NewLine}{Exception}"));
+    builder.Host.UseSerilog((ctx, lc) =>
+    {
+        lc.ReadFrom.Configuration(ctx.Configuration)
+          .Enrich.FromLogContext()
+          .Enrich.WithMachineName()
+          .Enrich.WithEnvironmentName();
+
+        if (ctx.HostingEnvironment.IsProduction())
+        {
+            lc.WriteTo.Console(new Serilog.Formatting.Json.JsonFormatter())
+              .WriteTo.File(
+                  new Serilog.Formatting.Json.JsonFormatter(),
+                  "logs/app-.log",
+                  rollingInterval: RollingInterval.Day);
+        }
+        else
+        {
+            lc.WriteTo.Console(outputTemplate:
+                "[{Timestamp:HH:mm:ss} {Level:u3}] [{CorrelationId}] {SourceContext} {Message:lj}{NewLine}{Exception}")
+              .WriteTo.File("logs/app-.log",
+                  rollingInterval: RollingInterval.Day,
+                  outputTemplate: "{Timestamp:o} [{Level:u3}] [{CorrelationId}] {SourceContext} {Message:lj}{NewLine}{Exception}");
+        }
+    });
 
     builder.Services.AddApplication();
     builder.Services.AddApplicationSettings(builder.Configuration);

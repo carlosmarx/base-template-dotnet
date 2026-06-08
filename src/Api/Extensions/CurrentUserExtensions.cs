@@ -1,4 +1,5 @@
 using System.Security.Claims;
+using BaseTemplate.Api.Middlewares;
 using BaseTemplate.Application.Common.Interfaces;
 
 namespace BaseTemplate.Api.Extensions;
@@ -28,12 +29,29 @@ internal sealed class CurrentUser : ICurrentUser
         Permissions.Contains(permission);
 }
 
+internal sealed class CorrelationIdAccessor(IHttpContextAccessor accessor) : ICorrelationIdAccessor
+{
+    public string? CorrelationId =>
+        accessor.HttpContext?.Items[CorrelationIdMiddleware.Header] as string;
+}
+
+internal sealed class HttpRequestInfo(IHttpContextAccessor accessor) : IHttpRequestInfo
+{
+    public string? IpAddress =>
+        accessor.HttpContext?.Connection.RemoteIpAddress?.ToString();
+
+    public string? UserAgent =>
+        accessor.HttpContext?.Request.Headers.UserAgent.FirstOrDefault();
+}
+
 public static class CurrentUserExtensions
 {
     public static IServiceCollection AddCurrentUser(this IServiceCollection services)
     {
         services.AddHttpContextAccessor();
         services.AddScoped<ICurrentUser, CurrentUser>();
+        services.AddScoped<ICorrelationIdAccessor, CorrelationIdAccessor>();
+        services.AddScoped<IHttpRequestInfo, HttpRequestInfo>();
         return services;
     }
 }

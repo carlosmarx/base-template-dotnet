@@ -30,7 +30,9 @@ public sealed class LogoutCommandHandler
             entityName: "Auth",
             action: AuditLog.Actions.Logout,
             userId: command.UserId,
-            ipAddress: command.IpAddress);
+            ipAddress: command.IpAddress,
+            userAgent: command.UserAgent,
+            correlationId: command.CorrelationId);
 
         await _db.AuditLogs.AddAsync(auditLog, ct);
         await _db.SaveChangesAsync(ct);

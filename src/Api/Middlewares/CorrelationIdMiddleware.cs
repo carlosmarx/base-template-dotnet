@@ -1,11 +1,10 @@
+using Serilog.Context;
+
 namespace BaseTemplate.Api.Middlewares;
 
-public sealed class CorrelationIdMiddleware
+public sealed class CorrelationIdMiddleware(RequestDelegate next)
 {
-    private const string Header = "X-Correlation-Id";
-    private readonly RequestDelegate _next;
-
-    public CorrelationIdMiddleware(RequestDelegate next) => _next = next;
+    public const string Header = "X-Correlation-Id";
 
     public async Task InvokeAsync(HttpContext context)
     {
@@ -15,10 +14,8 @@ public sealed class CorrelationIdMiddleware
         context.Items[Header] = correlationId;
         context.Response.Headers[Header] = correlationId;
 
-        using var scope = context.RequestServices
-            .GetRequiredService<ILogger<CorrelationIdMiddleware>>()
-            .BeginScope(new Dictionary<string, object> { [Header] = correlationId });
+        using var _cid = LogContext.PushProperty("CorrelationId", correlationId);
 
-        await _next(context);
+        await next(context);
     }
 }

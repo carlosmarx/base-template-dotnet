@@ -30,6 +30,7 @@ using BaseTemplate.Application.Users.Commands.ResetPassword;
 using BaseTemplate.Application.Users.Commands.SetUserStatus;
 using BaseTemplate.Application.Users.Commands.UpdateUser;
 using BaseTemplate.Application.Users.Queries.GetUserById;
+using BaseTemplate.Application.Audit.Queries.GetAuditLogs;
 using BaseTemplate.Application.Users.Queries.GetUsers;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
@@ -84,6 +85,9 @@ public static class DependencyInjection
         services.AddScoped<UploadFileCommandHandler>();
         services.AddScoped<GetFileQueryHandler>();
         services.AddScoped<DeleteFileCommandHandler>();
+
+        // Audit
+        services.AddScoped<GetAuditLogsQueryHandler>();
 
         return services;
     }

@@ -19,7 +19,8 @@ public static class ObservabilityExtensions
                 tracing
                     .SetResourceBuilder(ResourceBuilder.CreateDefault().AddService(serviceName))
                     .AddAspNetCoreInstrumentation(opts => opts.RecordException = true)
-                    .AddHttpClientInstrumentation();
+                    .AddHttpClientInstrumentation()
+                    .AddEntityFrameworkCoreInstrumentation(opts => opts.SetDbStatementForText = true);
 
                 if (!string.IsNullOrWhiteSpace(otlpEndpoint))
                     tracing.AddOtlpExporter(opts => opts.Endpoint = new Uri(otlpEndpoint));

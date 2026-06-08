@@ -3,6 +3,7 @@ using BaseTemplate.Application.Common.Interfaces;
 using BaseTemplate.Infrastructure.Authentication;
 using BaseTemplate.Infrastructure.Caching;
 using BaseTemplate.Infrastructure.Persistence;
+using BaseTemplate.Infrastructure.Persistence.Interceptors;
 using BaseTemplate.Infrastructure.Storage;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.EntityFrameworkCore;
@@ -30,9 +31,14 @@ public static class DependencyInjection
         var connectionString = configuration.GetConnectionString("Default")
             ?? throw new InvalidOperationException("Connection string 'Default' not found.");
 
-        services.AddDbContext<AppDbContext>(options =>
+        services.AddScoped<AuditInterceptor>();
+
+        services.AddDbContext<AppDbContext>((sp, options) =>
+        {
             options.UseNpgsql(connectionString, npgsql =>
-                npgsql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName)));
+                npgsql.MigrationsAssembly(typeof(AppDbContext).Assembly.FullName));
+            options.AddInterceptors(sp.GetRequiredService<AuditInterceptor>());
+        });
 
         services.AddScoped<IApplicationDbContext>(sp => sp.GetRequiredService<AppDbContext>());
         return services;

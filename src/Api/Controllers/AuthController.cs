@@ -1,3 +1,4 @@
+using BaseTemplate.Api.Middlewares;
 using BaseTemplate.Application.Auth.Commands.Login;
 using BaseTemplate.Application.Auth.Commands.Logout;
 using BaseTemplate.Application.Auth.Commands.Refresh;
@@ -46,7 +47,7 @@ public sealed class AuthController : ApiController
     [AllowAnonymous]
     public async Task<IActionResult> Login([FromBody] LoginRequest request, CancellationToken ct)
     {
-        var command = new LoginCommand(request.Email, request.Password, GetClientIp());
+        var command = new LoginCommand(request.Email, request.Password, GetClientIp(), GetUserAgent(), GetCorrelationId());
         var validation = await _loginValidator.ValidateAsync(command, ct);
         if (!validation.IsValid)
             return ValidationProblem(validation);
@@ -74,7 +75,7 @@ public sealed class AuthController : ApiController
     {
         var userId = _currentUser.Id!.Value;
         var result = await _logoutHandler.Handle(
-            new LogoutCommand(request.RefreshToken, userId, GetClientIp()), ct);
+            new LogoutCommand(request.RefreshToken, userId, GetClientIp(), GetUserAgent(), GetCorrelationId()), ct);
         return FromResult(result);
     }
 
@@ -105,4 +106,10 @@ public sealed class AuthController : ApiController
 
     private string? GetClientIp() =>
         HttpContext.Connection.RemoteIpAddress?.ToString();
+
+    private string? GetUserAgent() =>
+        HttpContext.Request.Headers.UserAgent.FirstOrDefault();
+
+    private string? GetCorrelationId() =>
+        HttpContext.Items[CorrelationIdMiddleware.Header] as string;
 }
