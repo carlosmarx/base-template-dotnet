@@ -33,6 +33,9 @@ internal sealed class TestAsyncQueryProvider<T> : IAsyncQueryProvider
 internal sealed class TestAsyncEnumerable<T> : EnumerableQuery<T>, IAsyncEnumerable<T>, IQueryable<T>
 {
     public TestAsyncEnumerable(Expression expression) : base(expression) { }
+
+    IQueryProvider IQueryable.Provider => new TestAsyncQueryProvider<T>((IQueryProvider)this);
+
     public IAsyncEnumerator<T> GetAsyncEnumerator(CancellationToken ct = default) =>
         new TestAsyncEnumerator<T>(this.AsEnumerable().GetEnumerator());
 }
