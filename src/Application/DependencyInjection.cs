@@ -32,6 +32,15 @@ using BaseTemplate.Application.Users.Commands.UpdateUser;
 using BaseTemplate.Application.Users.Queries.GetUserById;
 using BaseTemplate.Application.Audit.Queries.GetAuditLogs;
 using BaseTemplate.Application.Users.Queries.GetUsers;
+using BaseTemplate.Application.Customers.Commands.CreateCustomer;
+using BaseTemplate.Application.Customers.Commands.UpdateCustomer;
+using BaseTemplate.Application.Customers.Commands.DeleteCustomer;
+using BaseTemplate.Application.Customers.Queries.GetCustomerById;
+using BaseTemplate.Application.Customers.Queries.GetCustomers;
+using BaseTemplate.Application.Addresses.Commands.CreateAddress;
+using BaseTemplate.Application.Addresses.Commands.UpdateAddress;
+using BaseTemplate.Application.Addresses.Commands.DeleteAddress;
+using BaseTemplate.Application.Addresses.Queries.GetAddressesByCustomer;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -88,6 +97,19 @@ public static class DependencyInjection
 
         // Audit
         services.AddScoped<GetAuditLogsQueryHandler>();
+
+        // Customers
+        services.AddScoped<CreateCustomerCommandHandler>();
+        services.AddScoped<UpdateCustomerCommandHandler>();
+        services.AddScoped<DeleteCustomerCommandHandler>();
+        services.AddScoped<GetCustomerByIdQueryHandler>();
+        services.AddScoped<GetCustomersQueryHandler>();
+
+        // Addresses
+        services.AddScoped<CreateAddressCommandHandler>();
+        services.AddScoped<UpdateAddressCommandHandler>();
+        services.AddScoped<DeleteAddressCommandHandler>();
+        services.AddScoped<GetAddressesByCustomerQueryHandler>();
 
         return services;
     }

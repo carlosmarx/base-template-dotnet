@@ -14,6 +14,8 @@ public interface IApplicationDbContext
     DbSet<AuditLog> AuditLogs { get; }
     DbSet<SystemSetting> SystemSettings { get; }
     DbSet<FileMetadata> FileMetadata { get; }
+    DbSet<Customer> Customers { get; }
+    DbSet<Address> Addresses { get; }
 
     Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
 }

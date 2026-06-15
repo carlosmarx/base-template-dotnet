@@ -10,7 +10,7 @@ public static class SeedData
     public static readonly Guid AdminRoleId = new("00000000-0000-0000-0001-000000000001");
     public static readonly Guid OperatorRoleId = new("00000000-0000-0000-0001-000000000002");
 
-    private static readonly string[] Resources = ["users", "roles", "permissions", "audit", "settings", "files"];
+    private static readonly string[] Resources = ["users", "roles", "permissions", "audit", "settings", "files", "customers", "addresses"];
     private static readonly string[] Actions = ["create", "read", "update", "delete"];
 
     public static async Task SeedAsync(IApplicationDbContext context, IPasswordHasher passwordHasher, ILogger logger)
